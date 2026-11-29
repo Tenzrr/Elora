@@ -88,6 +88,61 @@ class QualityController extends Notifier<QualityScanState> {
     }
   }
 
+  Future<void> preview() async {
+    if (state.busy) return;
+    final bytes = state.bytes;
+    if (bytes == null) {
+      state = state.copyWith(previewError: 'MISSING_IMAGE');
+      return;
+    }
+
+    final generation = _generation;
+    final operationId = state.operationId!;
+    final subtype = state.subtype;
+    state = state.copyWith(busy: true, previewBusy: true);
+    try {
+      final result = await ref
+          .read(apiProvider)
+          .uploadImage(
+            '/scans/preview/quality',
+            fields: {
+              'crop_slug': 'citrus',
+              'task': 'quality',
+              'subtype': subtype.slug,
+            },
+            bytes: bytes,
+            operationId: operationId,
+          );
+      if (!ref.mounted || generation != _generation) return;
+      final label = result is Map ? result['label_id'] : null;
+      final echoedSubtype = result is Map ? result['subtype'] : null;
+      final modelId = result is Map ? result['model_id'] : null;
+      final modelVersion = result is Map ? result['model_version'] : null;
+      if (label is! String ||
+          !{'fresh', 'spoiled'}.contains(label) ||
+          echoedSubtype != subtype.slug ||
+          modelId != 'citrus-quality-mobilenetv2' ||
+          modelVersion is! String) {
+        throw const ApiException('INVALID_RESPONSE');
+      }
+      state = state.copyWith(
+        previewLabel: label,
+        previewModelVersion: modelVersion,
+        previewError: null,
+        busy: false,
+        previewBusy: false,
+      );
+    } catch (error) {
+      if (ref.mounted && generation == _generation) {
+        state = state.copyWith(
+          busy: false,
+          previewBusy: false,
+          previewError: error is ApiException ? error.code : 'REQUEST_FAILED',
+        );
+      }
+    }
+  }
+
   Future<void> refresh() async {
     if (state.scanId == null || state.busy) return;
     _generation++;

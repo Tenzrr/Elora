@@ -1,6 +1,6 @@
 # Shared foundation API
 
-The [finalized SRS](specifications/Elora_SRS.md) remains authoritative. This document defines the implemented foundation subset. OpenAPI is generated at `/openapi.json`; the optional tomato research preview below is separate from the saved scan assessment contract.
+The [finalized SRS](specifications/Elora_SRS.md) remains authoritative. This document defines the implemented foundation subset. OpenAPI is generated at `/openapi.json`; the optional tomato and citrus research previews below are separate from the saved scan assessment contract.
 
 | Route | Contract |
 |---|---|
@@ -75,6 +75,32 @@ This is a demonstration of real CNN execution, not a result under
 the existing `POST /api/v1/scans` receipt/status semantics. The baseline has
 no calibrated confidence, validated domain rejection or independent field
 evaluation; do not call its output a confirmed diagnosis.
+
+## Optional citrus quality research preview
+
+`POST /api/v1/scans/preview/quality` accepts the same bounded multipart image
+input with `crop_slug=citrus`, `task=quality`, `subtype=orange|lemon`, and no
+plant ID. It requires a verified active Firebase user and a locally configured,
+checksum-verified citrus quality checkpoint. It is disabled when
+`APP_ENV=production`. A successful `200` response has `label_id` (`fresh` or
+`spoiled`), the echoed `subtype`, `model_id=citrus-quality-mobilenetv2`,
+`model_version=baseline-2026-11-29` and an explicit experimental notice. There
+is no confidence, percentage, guidance or saved assessment. The image is
+discarded after synchronous inference.
+
+Missing or unloadable model returns `503 MODEL_UNAVAILABLE`. A non-citrus or
+non-quality selection, a plant ID, or a subtype outside `orange`/`lemon`
+returns `422 UNSUPPORTED_SCAN`. This intentionally differs from the persisted
+`POST /api/v1/scans` route, which keeps `422 INVALID_SUBTYPE` for an unsupported
+citrus subtype. Upload validation errors remain `413`, `415` and `422` as above.
+
+The checkpoint is `citrus_quality_best.keras` with SHA-256
+`328413f25bd9472270454e86eac7358e7f219afb7b5409aa4b630f252ad80bd2`;
+configure its local path with `CITRUS_PREVIEW_MODEL_PATH`. The baseline has
+uncalibrated softmax scores, no validated out-of-domain rejection and no
+independent field evaluation. It does not verify that the selected subtype
+matches the fruit. It is a demonstration of real CNN execution, not a result
+under `model_contract.json` or a confirmed quality assessment.
 
 ## Interim Community private drafts — Dev 5
 

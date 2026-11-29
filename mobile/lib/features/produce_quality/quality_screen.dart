@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/images.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 import 'quality_models.dart';
 import 'quality_provider.dart';
 
@@ -45,6 +46,7 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final quality = ref.watch(qualityProvider);
     final busy = quality.busy || _picking;
     final error = _selectionError ?? quality.error;
@@ -128,7 +130,9 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
           const LinearProgressIndicator(),
           const SizedBox(height: 6),
           Text(
-            'Submitting citrus photo…',
+            quality.previewBusy
+                ? t.qualityPreviewRunning
+                : 'Submitting citrus photo…',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: EloraColors.muted),
           ),
@@ -145,6 +149,26 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
           icon: Icon(retry ? Icons.refresh : Icons.center_focus_strong),
           label: Text(retry ? 'Retry same upload' : 'Submit citrus photo'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('quality-preview'),
+          onPressed: busy || quality.bytes == null
+              ? null
+              : () {
+                  setState(() => _selectionError = null);
+                  unawaited(ref.read(qualityProvider.notifier).preview());
+                },
+          icon: const Icon(Icons.science_outlined),
+          label: Text(t.qualityPreviewAction),
+        ),
+        if (quality.previewLabel != null) ...[
+          const SizedBox(height: 16),
+          _previewCard(context, t, quality),
+        ],
+        if (quality.previewError != null) ...[
+          const SizedBox(height: 16),
+          _previewErrorCard(context, t, quality.previewError!),
+        ],
         if (quality.scanId != null) ...[
           const SizedBox(height: 16),
           _receiptCard(context, quality, busy),
@@ -174,6 +198,7 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
   }
 
   Widget _introCard(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -215,7 +240,7 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Choose orange or lemon, add a fruit photo, and submit it to '
-                  'the shared scan API. No quality model is connected yet.',
+                  'the shared scan API. ${t.qualityPreviewInterim}',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: EloraColors.muted),
                 ),
@@ -341,6 +366,105 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
       ),
     );
   }
+
+  Widget _previewCard(
+    BuildContext context,
+    AppLocalizations t,
+    QualityScanState quality,
+  ) {
+    return Card(
+      key: const Key('quality-preview-result'),
+      margin: EdgeInsets.zero,
+      color: EloraColors.mint,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t.qualityPreviewTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: EloraColors.deepGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              quality.previewLabel!.replaceAll('_', ' '),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: EloraColors.deepGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              '${t.qualityPreviewModel}: ${quality.previewModelVersion}',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: EloraColors.muted),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              t.qualityPreviewWarning,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: EloraColors.ink),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              t.qualityPreviewSubtypeNotice,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: EloraColors.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _previewErrorCard(
+    BuildContext context,
+    AppLocalizations t,
+    String error,
+  ) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('quality-preview-error'),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: EloraColors.danger.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: EloraColors.danger.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, color: EloraColors.danger),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _previewErrorMessage(t, error),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: EloraColors.ink,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _previewErrorMessage(AppLocalizations t, String error) =>
+      switch (error) {
+        'UNSUPPORTED_SCAN' => t.qualityPreviewUnsupported,
+        'PREVIEW_DISABLED' => t.qualityPreviewDisabled,
+        'MODEL_UNAVAILABLE' ||
+        'TIMEOUT' ||
+        'NETWORK_UNAVAILABLE' => t.qualityPreviewUnavailable,
+        'MISSING_IMAGE' => t.qualityPreviewMissingPhoto,
+        'INVALID_RESPONSE' => t.qualityPreviewInvalid,
+        _ => t.qualityPreviewUnavailable,
+      };
 
   Widget _receiptCard(
     BuildContext context,
@@ -470,8 +594,8 @@ class _QualityScreenState extends ConsumerState<QualityScreen> {
     'INVALID_SUBTYPE' =>
       'Lime is not supported for citrus quality. Choose Orange or Lemon.',
     'MODEL_UNAVAILABLE' =>
-      'Upload saved. No quality model is connected, so no result was '
-          'produced. Your photo is kept for retry.',
+      'Upload saved. No quality model is connected to the saved scan, so no '
+          'result was produced. Your photo is kept for retry.',
     'MISSING_IMAGE' => 'Choose a citrus photo before submitting.',
     'INVALID_IMAGE' || 'IMAGE_TOO_LARGE' || 'UNSUPPORTED_MEDIA_TYPE' =>
       'Choose a clear JPEG, PNG or WebP fruit photo under 10 MB.',

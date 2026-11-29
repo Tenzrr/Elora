@@ -20,6 +20,10 @@ class QualityScanState {
     this.scanId,
     this.status,
     this.error,
+    this.previewLabel,
+    this.previewModelVersion,
+    this.previewError,
+    this.previewBusy = false,
     this.busy = false,
   });
 
@@ -29,12 +33,20 @@ class QualityScanState {
   final String? scanId;
   final String? status;
   final String? error;
+  final String? previewLabel;
+  final String? previewModelVersion;
+  final String? previewError;
+  final bool previewBusy;
   final bool busy;
 
   QualityScanState copyWith({
     String? scanId,
     String? status,
     String? error,
+    String? previewLabel,
+    String? previewModelVersion,
+    String? previewError,
+    bool? previewBusy,
     bool? busy,
   }) => QualityScanState(
     bytes: bytes,
@@ -43,6 +55,10 @@ class QualityScanState {
     scanId: scanId ?? this.scanId,
     status: status ?? this.status,
     error: error,
+    previewLabel: previewLabel ?? this.previewLabel,
+    previewModelVersion: previewModelVersion ?? this.previewModelVersion,
+    previewError: previewError,
+    previewBusy: previewBusy ?? this.previewBusy,
     busy: busy ?? this.busy,
   );
 }
