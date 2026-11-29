@@ -8,6 +8,7 @@ import 'package:elora_mobile/core/theme/app_theme.dart';
 import 'package:elora_mobile/features/produce_quality/quality_models.dart';
 import 'package:elora_mobile/features/produce_quality/quality_provider.dart';
 import 'package:elora_mobile/features/produce_quality/quality_screen.dart';
+import 'package:elora_mobile/l10n/generated/app_localizations.dart';
 import 'package:elora_mobile/main.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -296,6 +297,9 @@ Future<ProviderContainer> _pumpScreen(
       ],
       child: MaterialApp(
         theme: EloraTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
         home: const Scaffold(body: QualityScreen()),
       ),
     ),

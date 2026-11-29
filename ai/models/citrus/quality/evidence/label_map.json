@@ -1,0 +1,33 @@
+{
+  "model": "citrus-quality",
+  "class_order": [
+    "fresh",
+    "spoiled"
+  ],
+  "index_to_label": {
+    "0": "fresh",
+    "1": "spoiled"
+  },
+  "supported_subtypes": [
+    "orange",
+    "lemon"
+  ],
+  "source_folder_to_subtype_label": {
+    "FRUIT-16K/F_Lemon": {
+      "subtype": "lemon",
+      "label": "fresh"
+    },
+    "FRUIT-16K/F_Orange": {
+      "subtype": "orange",
+      "label": "fresh"
+    },
+    "FRUIT-16K/S_Lemon": {
+      "subtype": "lemon",
+      "label": "spoiled"
+    },
+    "FRUIT-16K/S_Orange": {
+      "subtype": "orange",
+      "label": "spoiled"
+    }
+  }
+}

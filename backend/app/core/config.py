@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 18.0
     llm_max_retries: int = 2
     tomato_preview_model_path: str | None = None
+    citrus_preview_model_path: str | None = None
 
     @model_validator(mode="after")
     def validate_workspace(self):

@@ -1,0 +1,41 @@
+{
+  "results": {
+    "mobilenetv2_frozen": {
+      "val_loss": 0.017898108810186386,
+      "val_accuracy": 0.9980237154150198,
+      "val_errors": 1,
+      "val_macro_f1": 0.9980162697245908,
+      "val_recall_fresh": 1.0,
+      "val_recall_spoiled": 0.9962825278810409,
+      "val_far_errors": 0,
+      "val_far_macro_f1": 1.0,
+      "val_macro_f1_orange": 0.996498676328856,
+      "val_macro_f1_lemon": 1.0
+    },
+    "efficientnetb0_frozen": {
+      "val_loss": 0.018466176465153694,
+      "val_accuracy": 0.9960474308300395,
+      "val_errors": 2,
+      "val_macro_f1": 0.9960315592991702,
+      "val_recall_fresh": 0.9957805907172996,
+      "val_recall_spoiled": 0.9962825278810409,
+      "val_far_errors": 1,
+      "val_far_macro_f1": 0.9966147142617732,
+      "val_macro_f1_orange": 1.0,
+      "val_macro_f1_lemon": 0.9903439153439153
+    },
+    "efficientnetb0_finetune": {
+      "val_loss": 0.00442094448953867,
+      "val_accuracy": 1.0,
+      "val_errors": 0,
+      "val_macro_f1": 1.0,
+      "val_recall_fresh": 1.0,
+      "val_recall_spoiled": 1.0,
+      "val_far_errors": 0,
+      "val_far_macro_f1": 1.0,
+      "val_macro_f1_orange": 1.0,
+      "val_macro_f1_lemon": 1.0
+    }
+  },
+  "selected": "mobilenetv2_frozen"
+}

@@ -19,6 +19,9 @@ from app.db.session import get_db
 from app.modules.crop_health.models import ScanJob
 from app.modules.crop_health.schemas import PreviewResult, ScanFailure, ScanInput, ScanReceipt, ScanStatus
 from app.modules.crop_health.preview import predict_leaf
+from app.modules.produce_quality.fixtures import SUPPORTED_SUBTYPES
+from app.modules.produce_quality.preview import predict_quality
+from app.modules.produce_quality.schemas import QualityPreviewResult
 from app.shared.images import MAX_BYTES, validate_image
 
 router = APIRouter(prefix="/api/v1/scans", tags=["scans"])
@@ -132,6 +135,25 @@ async def preview(request: Request, actor: Owner):
     except (OSError, ImportError, ValueError, RuntimeError):
         fail(503, "MODEL_UNAVAILABLE", "The experimental tomato model could not run.")
     return PreviewResult(label_id=label)
+
+
+@router.post("/preview/quality", response_model=QualityPreviewResult)
+async def preview_quality(request: Request, actor: Owner):
+    settings = request.app.state.settings
+    if settings.app_env not in {"development", "test"}:
+        fail(403, "PREVIEW_DISABLED", "Experimental predictions are unavailable here.")
+    if not settings.citrus_preview_model_path:
+        fail(503, "MODEL_UNAVAILABLE", "The experimental citrus quality model is not configured.")
+    selection, _, image = await upload(request)
+    if selection.crop_slug != "citrus" or selection.task != "quality" or selection.plant_id is not None:
+        fail(422, "UNSUPPORTED_SCAN", "Preview accepts only a citrus quality photo.")
+    if selection.subtype not in SUPPORTED_SUBTYPES:
+        fail(422, "UNSUPPORTED_SCAN", "Preview accepts only an orange or lemon subtype.")
+    try:
+        label = await run_in_threadpool(predict_quality, settings.citrus_preview_model_path, image)
+    except (OSError, ImportError, ValueError, RuntimeError):
+        fail(503, "MODEL_UNAVAILABLE", "The experimental citrus quality model could not run.")
+    return QualityPreviewResult(label_id=label, subtype=selection.subtype)
 
 
 @router.get("/{scan_id}", response_model=ScanStatus)

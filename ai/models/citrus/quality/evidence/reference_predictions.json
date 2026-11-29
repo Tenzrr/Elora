@@ -1,0 +1,52 @@
+[
+  {
+    "original_path": "FRUIT-16K/F_Lemon/101.jpg",
+    "sha256": "5efa22f8e326451b7e2ccbed8f28ce3be5227fce1fc97e6c7cc9cc989103c9fa",
+    "true_label": "fresh",
+    "scores_in_class_order": [
+      0.8531723022460938,
+      0.14682762324810028
+    ],
+    "predicted_label": "fresh"
+  },
+  {
+    "original_path": "FRUIT-16K/F_Lemon/103.jpg",
+    "sha256": "686058a1b26ed9741b59884d32485133d34c7362f08495ecfb9fe46918ac853b",
+    "true_label": "fresh",
+    "scores_in_class_order": [
+      0.9637911915779114,
+      0.036208849400281906
+    ],
+    "predicted_label": "fresh"
+  },
+  {
+    "original_path": "FRUIT-16K/F_Lemon/11.jpg",
+    "sha256": "6f589da53afdb08985ec0ce6600fec75928d36d2f5b9d942673b23badf855d44",
+    "true_label": "fresh",
+    "scores_in_class_order": [
+      0.9974279999732971,
+      0.002571946708485484
+    ],
+    "predicted_label": "fresh"
+  },
+  {
+    "original_path": "FRUIT-16K/F_Lemon/121.jpg",
+    "sha256": "8c9eb23b1a131703a87556e10d8d582a8ffeb26465b98e618cd7aeb487eb6692",
+    "true_label": "fresh",
+    "scores_in_class_order": [
+      0.9966226816177368,
+      0.0033773588947951794
+    ],
+    "predicted_label": "fresh"
+  },
+  {
+    "original_path": "FRUIT-16K/F_Lemon/137.jpg",
+    "sha256": "1eeba91398e5ab84abd3f5c95c35fd45dce5426a014fc8092620e053201d3af8",
+    "true_label": "fresh",
+    "scores_in_class_order": [
+      0.6729888319969177,
+      0.3270111083984375
+    ],
+    "predicted_label": "fresh"
+  }
+]
